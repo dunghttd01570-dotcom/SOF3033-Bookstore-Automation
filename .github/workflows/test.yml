@@ -59,10 +59,10 @@ jobs:
             sleep 2
           done
 
-      # 6. Chạy JUnit 5 API / Controller & White-box Tests
-      - name: Run JUnit 5 API & White-box Tests
+      # 6. Chạy JUnit 5 Controller, Unit & White-box Tests
+      - name: Run JUnit 5 Controller, Unit & White-box Tests
         run: |
-          mvn test -Dtest="BookstoreApiTest,DiscountCalculationTest"
+          mvn test -Dtest="AuthControllerTest,BookControllerTest,BookServiceTest,UserServiceTest,DiscountCalculationTest"
 
       # 7. Chạy Selenium UI Automation Tests với TestNG (Hỗ trợ group smoke)
       - name: Run TestNG Selenium Smoke Tests
