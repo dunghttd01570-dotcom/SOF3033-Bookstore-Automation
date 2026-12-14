@@ -67,7 +67,7 @@ jobs:
       # 7. Chạy Selenium UI Automation Tests với TestNG (Hỗ trợ group smoke)
       - name: Run TestNG Selenium Smoke Tests
         run: |
-          mvn test -Dtest="RegisterSeleniumTest,LoginSeleniumTest,BookCrudSeleniumTest" -Dgroups="${{ github.event.inputs.test_group || 'smoke' }}" -Dheadless=true
+          mvn test -DsuiteXmlFile=testng.xml -Dgroups="${{ github.event.inputs.test_group || 'smoke' }}" -Dheadless=true
 
       # 8. Upload Báo cáo kiểm thử Extent Report & TestNG lên GitHub Artifacts
       - name: Upload Test Reports to Artifacts
