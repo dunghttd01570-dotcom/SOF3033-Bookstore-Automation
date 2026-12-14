@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký | ONLINE BOOKSTORE{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h3 class="fw-bold mb-3">Đăng ký tài khoản mới</h3>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Họ và tên (*)</label>
+            <input type="text" name="full_name" class="form-control" required minlength="2">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email (*)</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Số điện thoại</label>
+            <input type="text" name="phone" class="form-control">
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Mật khẩu (*)</label>
+              <input type="password" name="password" class="form-control" required minlength="6">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Xác nhận mật khẩu (*)</label>
+              <input type="password" name="confirm_password" class="form-control" required minlength="6">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-orange w-100 py-2">Tạo tài khoản</button>
+        </form>
+        <hr>
+        <p class="text-center small mb-0">
+          Đã có tài khoản? <a href="{{ url_for('auth.login') }}">Đăng nhập</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

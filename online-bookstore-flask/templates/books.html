@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Tủ sách | ONLINE BOOKSTORE MVP{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Tủ sách Online</h1>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Từ khóa / ISBN</label>
+      <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.q }}" placeholder="Tên sách, ISBN...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Danh mục</label>
+      <select name="category" class="form-select form-select-sm">
+        <option value="">Tất cả</option>
+        {% for c in categories %}
+          <option value="{{ c.slug }}" {% if filters.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Tác giả</label>
+      <select name="author_id" class="form-select form-select-sm">
+        <option value="">Tất cả</option>
+        {% for a in authors %}
+          <option value="{{ a.id }}" {% if filters.author_id == a.id %}selected{% endif %}>{{ a.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Nhà xuất bản</label>
+      <select name="publisher_id" class="form-select form-select-sm">
+        <option value="">Tất cả</option>
+        {% for p in publishers %}
+          <option value="{{ p.id }}" {% if filters.publisher_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Sắp xếp</label>
+      <select name="sort" class="form-select form-select-sm">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Mới nhất</option>
+        <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Giá tăng dần</option>
+        <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Giá giảm dần</option>
+        <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Tên A-Z</option>
+      </select>
+    </div>
+    <div class="col-md-1 d-grid">
+      <button type="submit" class="btn btn-orange btn-sm">Lọc</button>
+    </div>
+  </div>
+</form>
+
+{% if books %}
+  <div class="row g-4">
+    {% for book in books %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="book-card h-100 d-flex flex-column">
+          <a href="{{ url_for('shop.book_detail', slug=book.slug) }}">
+            <img src="{{ book.cover_image_url or url_for('static', filename='images/book-placeholder.svg') }}"
+                 onerror="this.src='{{ url_for('static', filename='images/book-placeholder.svg') }}'"
+                 class="book-card-img" alt="{{ book.title }}">
+          </a>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+              <span class="badge bg-primary-subtle text-primary">{{ book.category.name }}</span>
+              <span class="isbn-pill text-truncate">{{ book.isbn }}</span>
+            </div>
+            <h3 class="h6 fw-bold mb-1">
+              <a href="{{ url_for('shop.book_detail', slug=book.slug) }}" class="text-decoration-none text-dark">{{ book.title }}</a>
+            </h3>
+            <p class="small text-muted mb-2">
+              {% for author in book.authors %}{{ author.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+            <div class="mt-auto">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold fs-6" style="color:#f97316">{{ format_vnd(book.price) }}</span>
+                <small class="{{ 'text-success' if book.stock_qty > 0 else 'text-danger' }}">
+                  {{ 'Còn ' ~ book.stock_qty ~ ' cuốn' if book.stock_qty > 0 else 'Hết hàng' }}
+                </small>
+              </div>
+              <form action="{{ url_for('shop.add_to_cart') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="book_id" value="{{ book.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-orange btn-sm w-100" {% if book.stock_qty < 1 %}disabled{% endif %}>
+                  <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <nav class="mt-4">
+      <ul class="pagination justify-content-center">
+        {% for p in pagination.iter_pages() %}
+          {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('shop.books', page=p, q=filters.q, category=filters.category, author_id=filters.author_id, publisher_id=filters.publisher_id, sort=filters.sort) }}">{{ p }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="alert alert-info">Không tìm thấy cuốn sách nào phù hợp với bộ lọc.</div>
+{% endif %}
+{% endblock %}

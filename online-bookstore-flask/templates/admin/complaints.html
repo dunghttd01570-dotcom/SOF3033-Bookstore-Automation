@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Xử lý Khiếu nại | Admin{% endblock %}
+{% block admin_content %}
+<h1 class="h3 fw-bold mb-4">Quản lý Khiếu nại đơn hàng</h1>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Đơn hàng</th><th>Loại</th><th>Mô tả</th><th>Trạng thái</th><th>Xử lý</th></tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          <tr>
+            <td><a href="{{ url_for('admin.order_detail', order_id=c.order_id) }}" class="fw-bold">{{ c.order.order_code }}</a></td>
+            <td><span class="badge bg-info text-dark">{{ c.issue_type }}</span></td>
+            <td>{{ c.description }}</td>
+            <td><span class="badge bg-{{ 'success' if c.status == 'resolved' else 'warning text-dark' }}">{{ c.status }}</span></td>
+            <td>
+              {% if c.status == 'pending' %}
+                <form method="post" class="d-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="complaint_id" value="{{ c.id }}">
+                  <input type="text" name="resolution_note" class="form-control form-control-sm" placeholder="Ghi chú xử lý..." required>
+                  <button type="submit" class="btn btn-sm btn-success text-nowrap">Giải quyết</button>
+                </form>
+              {% else %}
+                <small class="text-success">{{ c.resolution_note }}</small>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">Không có khiếu nại nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

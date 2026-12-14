@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Tác giả, Danh mục & NXB | Admin{% endblock %}
+{% block admin_content %}
+<h1 class="h3 fw-bold mb-4">Quản lý Tác giả, Danh mục &amp; Nhà xuất bản</h1>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm p-3 mb-3">
+      <h5 class="fw-bold">Thêm Tác giả</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="entity" value="author">
+        <input type="text" name="name" class="form-control form-control-sm mb-2" required placeholder="Tên tác giả">
+        <textarea name="biography" rows="2" class="form-control form-control-sm mb-2" placeholder="Tiểu sử..."></textarea>
+        <button type="submit" class="btn btn-orange btn-sm w-100">Thêm tác giả</button>
+      </form>
+    </div>
+    <ul class="list-group shadow-sm">
+      {% for a in authors %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ a.name }}</span>
+          <form action="{{ url_for('admin.delete_catalog_entity', entity='author', item_id=a.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm p-3 mb-3">
+      <h5 class="fw-bold">Thêm Danh mục</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="entity" value="category">
+        <input type="text" name="name" class="form-control form-control-sm mb-2" required placeholder="Tên danh mục">
+        <textarea name="description" rows="2" class="form-control form-control-sm mb-2" placeholder="Mô tả..."></textarea>
+        <button type="submit" class="btn btn-orange btn-sm w-100">Thêm danh mục</button>
+      </form>
+    </div>
+    <ul class="list-group shadow-sm">
+      {% for c in categories %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ c.name }} <small class="text-muted">({{ c.slug }})</small></span>
+          <form action="{{ url_for('admin.delete_catalog_entity', entity='category', item_id=c.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm p-3 mb-3">
+      <h5 class="fw-bold">Thêm Nhà xuất bản</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="entity" value="publisher">
+        <input type="text" name="name" class="form-control form-control-sm mb-2" required placeholder="Tên NXB">
+        <input type="text" name="address" class="form-control form-control-sm mb-2" placeholder="Địa chỉ">
+        <input type="text" name="website" class="form-control form-control-sm mb-2" placeholder="Website">
+        <button type="submit" class="btn btn-orange btn-sm w-100">Thêm NXB</button>
+      </form>
+    </div>
+    <ul class="list-group shadow-sm">
+      {% for p in publishers %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ p.name }}</span>
+          <form action="{{ url_for('admin.delete_catalog_entity', entity='publisher', item_id=p.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

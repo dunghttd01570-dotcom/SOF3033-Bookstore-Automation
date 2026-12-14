@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2e59">
+  <title>BOOKSTORE – Trang Quản Trị Hệ Thống</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=10">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js?v=10" defer></script>
+</head>
+<body data-page="admin">
+  <div class="admin-shell">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+      <a class="brand brand-light" href="/" aria-label="BOOKSTORE — Xem cửa hàng">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 6.5c-1.6-2-4.3-2.7-8-2.2v13.8c3.6-.5 6.3.2 8 2.2m0-13.8v13.8m0-13.8c1.7-2 4.4-2.7 8-2.2v13.8c-3.6-.5-6.3.2-8 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>BOOK<span class="text-orange">STORE</span></strong>
+          <small>HỆ THỐNG QUẢN TRỊ</small>
+        </span>
+      </a>
+
+      <p class="admin-label">DANH MỤC QUẢN LÝ</p>
+      <nav class="admin-nav" aria-label="Điều hướng quản trị">
+        <button class="active" data-admin-tab="overview" aria-label="Tổng quan hệ thống">
+          <span>▦</span><span>Tổng quan</span>
+        </button>
+        <button data-admin-tab="books" aria-label="Quản lý sách">
+          <span>📚</span><span>Quản lý sách</span>
+        </button>
+        <button data-admin-tab="orders" aria-label="Quản lý đơn hàng">
+          <span>📦</span><span>Đơn hàng</span>
+          <span class="nav-badge" id="admin-order-count">0</span>
+        </button>
+        <button data-admin-tab="customers" aria-label="Quản lý khách hàng">
+          <span>👥</span><span>Khách hàng</span>
+        </button>
+        <button data-admin-tab="categories" aria-label="Quản lý danh mục sách">
+          <span>📑</span><span>Danh mục sách</span>
+        </button>
+        <button data-admin-tab="authors" aria-label="Tác giả và nhà xuất bản">
+          <span>✍️</span><span>Tác giả &amp; NXB</span>
+        </button>
+        <button data-admin-tab="vouchers" aria-label="Mã giảm giá">
+          <span>🏷️</span><span>Mã giảm giá</span>
+        </button>
+        <button data-admin-tab="revenue" aria-label="Thống kê doanh thu">
+          <span>📊</span><span>Doanh thu</span>
+        </button>
+      </nav>
+
+      <!-- Admin User Card in Sidebar -->
+      <div class="admin-user">
+        <span class="admin-avatar">AD</span>
+        <div style="flex:1; overflow:hidden;">
+          <strong style="text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">Admin BOOKSTORE</strong>
+          <small>Quản trị viên</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Admin Main Body -->
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <input id="admin-search" class="topbar-search" type="search" placeholder="⌕  Tìm kiếm sách, mã đơn hàng, khách hàng..." aria-label="Tìm trong trang quản trị">
+        <div class="admin-topbar-actions" style="display:flex; align-items:center; gap:12px;">
+          <a class="admin-store-link" href="/" target="_blank">↗ Xem website</a>
+          <button class="button button-quiet" data-action="admin-logout" style="min-height:36px; padding:0 14px; font-size:12px;">Đăng xuất</button>
+        </div>
+      </header>
+
+      <!-- Admin Tab Content Rendered Here -->
+      <div class="admin-content" id="admin-content" aria-live="polite">
+        <!-- Dynamic Admin Content -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Shared Modal Layer -->
+  <div class="modal-layer" id="modal-layer" hidden style="display: none;">
+    <section class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-action="close-modal" aria-label="Đóng">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+
+  <!-- Shared Toast Layer -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

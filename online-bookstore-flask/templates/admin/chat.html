@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Tin nhắn khách hàng | Admin{% endblock %}
+{% block admin_content %}
+<h1 class="h3 fw-bold mb-4">Tin nhắn hỗ trợ khách hàng</h1>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="list-group shadow-sm">
+      {% for c in customers %}
+        <a href="{{ url_for('admin.chat', customer_id=c.id) }}"
+           class="list-group-item list-group-item-action {% if selected_customer and selected_customer.id == c.id %}active{% endif %}">
+          <div class="fw-bold">{{ c.full_name }}</div>
+          <small>{{ c.email }}</small>
+        </a>
+      {% else %}
+        <div class="list-group-item text-muted">Chưa có cuộc hội thoại nào.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    {% if selected_customer %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold">Hội thoại với {{ selected_customer.full_name }}</div>
+        <div class="card-body" style="max-height:380px; overflow-y:auto;">
+          {% for m in messages %}
+            <div class="mb-2 d-flex {{ 'justify-content-end' if m.sender_id != selected_customer.id else 'justify-content-start' }}">
+              <div class="p-2 px-3 rounded {{ 'bg-primary text-white' if m.sender_id != selected_customer.id else 'bg-light border' }}">
+                <div class="small fw-bold">{{ m.sender.full_name }}</div>
+                <div>{{ m.content }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="card-footer bg-white">
+          <form method="post" class="d-flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="customer_id" value="{{ selected_customer.id }}">
+            <input type="text" name="content" class="form-control" required placeholder="Nhập phản hồi...">
+            <button type="submit" class="btn btn-orange">Gửi</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

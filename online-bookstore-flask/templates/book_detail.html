@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} | ONLINE BOOKSTORE{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm p-4 mb-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <img src="{{ book.cover_image_url or url_for('static', filename='images/book-placeholder.svg') }}"
+           onerror="this.src='{{ url_for('static', filename='images/book-placeholder.svg') }}'"
+           class="img-fluid rounded shadow-sm w-100 mb-3" alt="{{ book.title }}">
+
+      <div class="barcode-sticker">
+        <div class="small fw-semibold mb-1">ISBN: <code>{{ book.isbn }}</code></div>
+        <div class="isbn-barcode-target" data-isbn="{{ book.isbn }}"></div>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <span class="badge bg-primary mb-2">{{ book.category.name }}</span>
+      <h1 class="h2 fw-bold mb-2">{{ book.title }}</h1>
+      <p class="text-muted mb-2">
+        Tác giả:
+        {% for author in book.authors %}
+          <a href="{{ url_for('shop.books', author_id=author.id) }}" class="fw-semibold text-decoration-none">{{ author.name }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+        · NXB:
+        <a href="{{ url_for('shop.books', publisher_id=book.publisher.id) }}" class="fw-semibold text-decoration-none">{{ book.publisher.name }}</a>
+      </p>
+
+      {% if avg_rating %}
+        <div class="mb-3 text-warning fw-semibold">
+          ★ {{ avg_rating }} / 5.0 <span class="text-muted small">({{ feedbacks|length }} đánh giá)</span>
+        </div>
+      {% endif %}
+
+      <div class="p-3 bg-light rounded mb-3">
+        <span class="fs-2 fw-bold" style="color:#f97316">{{ format_vnd(book.price) }}</span>
+        <span class="ms-3 badge {{ 'bg-success' if book.stock_qty > 0 else 'bg-danger' }}">
+          {{ 'Còn ' ~ book.stock_qty ~ ' cuốn' if book.stock_qty > 0 else 'Hết hàng' }}
+        </span>
+      </div>
+
+      <p class="mb-4">{{ book.description or 'Chưa có mô tả cho cuốn sách này.' }}</p>
+
+      <form action="{{ url_for('shop.add_to_cart') }}" method="post" class="row g-2 align-items-center">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="book_id" value="{{ book.id }}">
+        <div class="col-auto">
+          <label class="col-form-label fw-semibold">Số lượng:</label>
+        </div>
+        <div class="col-auto">
+          <input type="number" name="quantity" value="1" min="1" max="{{ book.stock_qty if book.stock_qty > 0 else 1 }}" class="form-control" style="width:90px">
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-orange px-4" {% if book.stock_qty < 1 %}disabled{% endif %}>
+            <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+  <h3 class="h5 fw-bold mb-3">Đánh giá từ khách hàng đã mua</h3>
+  {% if feedbacks %}
+    <div class="list-group list-group-flush">
+      {% for fb, order_item, order in feedbacks %}
+        <div class="list-group-item px-0">
+          <div class="d-flex justify-content-between">
+            <strong>{{ order.user.full_name }}</strong>
+            <span class="text-warning">{{ '★' * fb.rating }}{{ '☆' * (5 - fb.rating) }}</span>
+          </div>
+          <p class="mb-1 mt-1">{{ fb.comment or 'Không có nhận xét.' }}</p>
+          <small class="text-muted">{{ fb.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">Chưa có đánh giá nào cho cuốn sách này. Đánh giá chỉ được gửi sau khi đơn hàng hoàn thành.</p>
+  {% endif %}
+</div>
+
+{% if related_books %}
+  <h3 class="h5 fw-bold mb-3">Sách cùng danh mục</h3>
+  <div class="row g-3">
+    {% for rb in related_books %}
+      <div class="col-6 col-md-3">
+        <div class="book-card p-3 h-100">
+          <a href="{{ url_for('shop.book_detail', slug=rb.slug) }}" class="fw-bold text-decoration-none text-dark d-block mb-1">{{ rb.title }}</a>
+          <span class="fw-bold" style="color:#f97316">{{ format_vnd(rb.price) }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

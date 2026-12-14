@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mộc Thư Bookstore - Cửa Hàng Sách Trực Tuyến</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-warning" href="/">
+                <i class="fa-solid fa-book-open-reader me-2"></i>MỘC THƯ BOOKSTORE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <form class="d-flex mx-auto col-lg-5 my-2 my-lg-0" method="get" action="/">
+                    <input id="inputHomeSearch" class="form-control me-2" type="search" name="keyword" th:value="${keyword}" placeholder="Tìm tên sách hoặc tác giả...">
+                    <button id="btnHomeSearch" class="btn btn-outline-warning" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a id="navCart" class="nav-link text-white me-3 position-relative" href="/cart">
+                            <i class="fa-solid fa-cart-shopping fs-5"></i>
+                            <span id="cartBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" th:text="${cartCount}">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${session.currentUser == null}">
+                        <a id="navLogin" class="btn btn-outline-light btn-sm me-2" href="/login">Đăng nhập</a>
+                        <a id="navRegister" class="btn btn-warning btn-sm fw-semibold" href="/register">Đăng ký</a>
+                    </li>
+                    <li class="nav-item dropdown" th:if="${session.currentUser != null}">
+                        <a class="nav-link dropdown-toggle text-warning fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fa-regular fa-circle-user me-1"></i><span id="navUserGreeting" th:text="${session.currentUser.fullName}">Người dùng</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li th:if="${session.currentUser.role.name() == 'ROLE_ADMIN'}">
+                                <a id="navAdminLink" class="dropdown-item text-danger fw-bold" href="/admin/books">
+                                    <i class="fa-solid fa-screwdriver-wrench me-2"></i>Quản lý sách (Admin)
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a id="navLogout" class="dropdown-item text-secondary" href="/logout"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Đăng xuất</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Banner -->
+    <header class="bg-primary text-white text-center py-5 mb-4 shadow" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+        <div class="container">
+            <h1 class="display-5 fw-bold">Khám Phá Tri Thức Cùng Mộc Thư</h1>
+            <p class="lead mb-0">Hàng ngàn đầu sách công nghệ, kinh tế, văn học chính hãng giá tốt nhất.</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container my-4">
+        <!-- Alert Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert" id="alertSuccess">
+            <i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row">
+            <!-- Sidebar Categories -->
+            <div class="col-lg-3 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white fw-bold">
+                        <i class="fa-solid fa-list me-2"></i>Danh mục sách
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <a href="/" class="list-group-item list-group-item-action" th:classappend="${selectedCategory == null ? 'active' : ''}">
+                            Tất cả sách
+                        </a>
+                        <a th:each="cat : ${categories}" th:href="@{/(categoryId=${cat.id})}"
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                           th:classappend="${selectedCategory == cat.id ? 'active' : ''}">
+                            <span th:text="${cat.name}">Thể loại</span>
+                            <span class="badge bg-secondary rounded-pill" th:text="${cat.books.size()}">0</span>
+                        </a>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold text-secondary mb-0">Danh sách sản phẩm</h4>
+                    <span class="text-muted" th:text="${'Tìm thấy ' + books.size() + ' cuốn sách'}">Tìm thấy 4 cuốn sách</span>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="bookGrid">
+                    <div class="col" th:each="book : ${books}">
+                        <div class="card h-100 shadow-sm border-0 book-card">
+                            <img th:src="${book.imageUrl}" class="card-img-top p-3" alt="Bìa sách" style="height: 220px; object-fit: contain;">
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge bg-info text-dark mb-2 w-auto align-self-start" th:text="${book.category != null ? book.category.name : 'Chung'}">Thể loại</span>
+                                <h6 class="card-title fw-bold text-dark text-truncate-2" th:text="${book.title}" th:title="${book.title}">Tên sách</h6>
+                                <p class="card-text text-muted small mb-2"><i class="fa-solid fa-feather me-1"></i><span th:text="${book.author}">Tác giả</span></p>
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="text-danger fw-bold fs-5" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT') + ' đ'}">150.000 đ</span>
+                                        <span class="badge bg-light text-secondary border">Kho: <span th:text="${book.stock}">50</span></span>
+                                    </div>
+                                    <form action="/cart/add" method="post">
+                                        <input type="hidden" name="bookId" th:value="${book.id}">
+                                        <button th:id="${'btnAddToCart-' + book.id}" class="btn btn-warning w-100 fw-semibold" type="submit">
+                                            <i class="fa-solid fa-cart-plus me-1"></i>Thêm giỏ hàng
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${books.isEmpty()}" class="alert alert-info text-center py-5 my-4">
+                    <i class="fa-solid fa-magnifying-glass fa-3x mb-3 text-secondary"></i>
+                    <h5>Không tìm thấy sách nào phù hợp</h5>
+                    <p class="text-muted">Vui lòng thử tìm kiếm với từ khóa khác.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-1">© 2026 Mộc Thư Bookstore - FPT Polytechnic Assignment Kiểm Thử Nâng Cao (SOF3033)</p>
+            <p class="text-muted small mb-0">Sinh viên thực hiện: Hoàng Tiến Dũng - Mã SV: TD01570</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

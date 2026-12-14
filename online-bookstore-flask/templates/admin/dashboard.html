@@ -1,0 +1,69 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Tổng quan | Admin BOOKSTORE{% endblock %}
+{% block admin_content %}
+<h1 class="h3 fw-bold mb-4">Tổng quan hệ thống</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="text-muted small">Tổng đầu sách</div>
+      <div class="fs-3 fw-bold">{{ stats.total_books }}</div>
+      <small class="text-danger">Sắp hết/hết: {{ stats.low_stock_books }}</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="text-muted small">Tổng đơn hàng</div>
+      <div class="fs-3 fw-bold">{{ stats.total_orders }}</div>
+      <small class="text-primary">Chờ xác nhận: {{ stats.pending_orders }}</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="text-muted small">Doanh thu (completed)</div>
+      <div class="fs-3 fw-bold text-success">{{ format_vnd(stats.total_revenue) }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="text-muted small">Khiếu nại / Tin nhắn mới</div>
+      <div class="fs-3 fw-bold text-warning">{{ stats.pending_complaints }} / {{ stats.unread_chats }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+    <span>Đơn hàng gần nhất</span>
+    <a href="{{ url_for('admin.orders') }}" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Mã đơn</th>
+          <th>Khách hàng</th>
+          <th>Tổng tiền</th>
+          <th>Trạng thái</th>
+          <th>Ngày đặt</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+          <tr>
+            <td class="fw-bold">{{ o.order_code }}</td>
+            <td>{{ o.ship_name }}</td>
+            <td class="fw-bold">{{ format_vnd(o.final_amount) }}</td>
+            <td><span class="badge bg-primary">{{ o.status }}</span></td>
+            <td>{{ o.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td class="text-end"><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-outline-secondary">Xem</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">Chưa có đơn hàng nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

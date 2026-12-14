@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2e59">
+  <meta name="description" content="BOOKSTORE – Nhà sách online hàng đầu Việt Nam. Cung cấp hàng ngàn đầu sách hay, chọn lọc, giao hàng toàn quốc.">
+  <title>BOOKSTORE – NHÀ SÁCH ONLINE | Thế Giới Tri Thức</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=11">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js?v=11" defer></script>
+</head>
+<body data-page="store">
+  <!-- Announcement Header -->
+  <div class="announcement">
+    <span>★</span> Chào mừng bạn đến với <strong>BOOKSTORE</strong> – Miễn phí giao hàng toàn quốc từ 250.000₫ <span>★</span> Hotline: 1900 6868
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header">
+    <div class="nav-shell">
+      <!-- Logo -->
+      <a class="brand" href="/" aria-label="BOOKSTORE — Trang chủ">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 6.5c-1.6-2-4.3-2.7-8-2.2v13.8c3.6-.5 6.3.2 8 2.2m0-13.8v13.8m0-13.8c1.7-2 4.4-2.7 8-2.2v13.8c-3.6-.5-6.3.2-8 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>BOOK<span class="text-orange">STORE</span></strong>
+          <small>NHÀ SÁCH ONLINE</small>
+        </span>
+      </a>
+
+      <!-- Mobile Menu Toggle Button -->
+      <button class="mobile-menu-toggle icon-button" data-action="mobile-menu" aria-label="Mở menu">☰</button>
+
+      <!-- Main Navigation Menu -->
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#home" class="active">Trang chủ</a>
+        <a href="#books">Tủ sách</a>
+        <a href="#categories">Danh mục</a>
+        <a href="/cart">Giỏ hàng</a>
+        <a href="javascript:void(0)" data-action="view-orders">Đơn hàng của tôi</a>
+      </nav>
+
+      <!-- Search Bar -->
+      <div class="header-search">
+        <button type="button" class="search-toggle" data-action="search-toggle" aria-label="Tìm kiếm">⌕</button>
+        <input id="site-search" type="search" placeholder="Tìm tên sách, tác giả, ISBN..." aria-label="Tìm sách">
+        <kbd>⌘ K</kbd>
+      </div>
+
+      <!-- User Auth & Cart Actions -->
+      <div class="nav-actions">
+        <!-- Auth Container (Dynamic: Login/Register buttons or User Profile Dropdown) -->
+        <div id="auth-nav-container" class="auth-buttons">
+          <button class="btn-nav-login" data-action="login">Đăng nhập</button>
+          <button class="btn-nav-register" data-action="register">Đăng ký</button>
+        </div>
+
+        <!-- Cart Button -->
+        <a class="icon-button cart-button" href="/cart" aria-label="Mở giỏ hàng" style="text-decoration:none;">
+          <span aria-hidden="true">🛍️</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Shelf -->
+    <nav class="mobile-nav" aria-label="Điều hướng di động">
+      <a href="#home">Trang chủ</a>
+      <a href="#books" data-shelf="bestsellers">Bán chạy</a>
+      <a href="#books" data-shelf="new">Sách mới</a>
+      <a href="#books" data-shelf="sale">Giảm giá</a>
+      <a href="#categories">Danh mục</a>
+      <a href="#about">Giới thiệu</a>
+      <a href="#contact">Liên hệ</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Banner Section -->
+    <section class="hero" id="home">
+      <div class="hero-content page-width">
+        <p class="eyebrow eyebrow-light">★ KHÁM PHÁ THẾ GIỚI TRI THỨC ★</p>
+        <h1>BOOKSTORE – <br><span class="text-highlight">Nhà Sách Online</span> Uy Tín</h1>
+        <p class="hero-description">
+          Hơn 10.000+ tựa sách tuyển chọn từ các nhà xuất bản uy tín hàng đầu. Đồng hành cùng bạn trên con đường phát triển bản thân, học tập và nuôi dưỡng tâm hồn.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-orange" href="#books">Khám phá tủ sách <span>→</span></a>
+          <a class="button button-outline-light" href="#books" data-shelf="sale">Sách đang giảm giá 🔥</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-book-stack">
+          <div class="hero-floating-card card-one">
+            <span style="font-size:24px;">📚</span>
+            <div>
+              <strong style="display:block; font-size:12px;">Ưu đãi độc quyền</strong>
+              <small style="color:#64748b; font-size:11px;">Giảm đến 30% hôm nay</small>
+            </div>
+          </div>
+          <div class="hero-floating-card card-two">
+            <span style="font-size:24px;">🚚</span>
+            <div>
+              <strong style="display:block; font-size:12px;">Giao hàng siêu tốc</strong>
+              <small style="color:#64748b; font-size:11px;">Nhận hàng sau 1-2 ngày</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Value Propositions & Benefits -->
+    <section class="benefits" aria-label="Cam kết dịch vụ">
+      <div class="benefit page-width">
+        <div class="benefit-item">
+          <div class="benefit-icon">🚚</div>
+          <div>
+            <strong>Giao hàng toàn quốc</strong>
+            <small>Miễn phí từ 250.000₫</small>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🛡️</div>
+          <div>
+            <strong>100% Sách chính hãng</strong>
+            <small>Bản quyền từ NXB</small>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🔄</div>
+          <div>
+            <strong>Đổi trả trong 7 ngày</strong>
+            <small>Nếu có lỗi từ nhà sản xuất</small>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">💬</div>
+          <div>
+            <strong>Hỗ trợ tận tình</strong>
+            <small>Hotline: 1900 6868 (8:00 - 21:30)</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Grid Section -->
+    <section class="section category-section" id="categories">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DANH MỤC TUYỂN CHỌN</p>
+            <h2>Khám phá theo thể loại sách</h2>
+          </div>
+          <a class="text-link" href="#books">Xem tất cả thể loại <span>→</span></a>
+        </div>
+        <div class="category-grid" id="category-grid">
+          <!-- Dynamically populated categories -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Books Catalog Section -->
+    <section class="book-section" id="books">
+      <div class="page-width section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" id="shelf-eyebrow">TỦ SÁCH CHỌN LỌC</p>
+            <h2 id="shelf-title">Tất cả đầu sách</h2>
+          </div>
+          <div class="sort-select">
+            <label for="sort-books" class="sr-only">Sắp xếp sách</label>
+            <select id="sort-books">
+              <option value="featured">Nổi bật nhất</option>
+              <option value="price-low">Giá: Thấp đến cao</option>
+              <option value="price-high">Giá: Cao đến thấp</option>
+              <option value="rating">Đánh giá cao nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Shelf Selection Tabs -->
+        <div class="shelf-tabs">
+          <button class="shelf-tab active" data-shelf="all">📚 Tất cả sách</button>
+          <button class="shelf-tab" data-shelf="bestsellers">🔥 Sách bán chạy</button>
+          <button class="shelf-tab" data-shelf="new">✨ Sách mới phát hành</button>
+          <button class="shelf-tab" data-shelf="sale">🏷️ Sách giảm giá</button>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="catalog-toolbar">
+          <p id="results-count">Đang tải danh sách sách...</p>
+          <div class="filter-pills" id="category-filters" role="group" aria-label="Lọc danh mục"></div>
+        </div>
+
+        <!-- Advanced Filter Controls -->
+        <div class="catalog-filters" aria-label="Bộ lọc sách chi tiết">
+          <label><span class="sr-only">Lọc tác giả</span>
+            <select id="filter-author"><option value="">Tất cả tác giả</option></select>
+          </label>
+          <label><span class="sr-only">Lọc nhà xuất bản</span>
+            <select id="filter-publisher"><option value="">Tất cả NXB</option></select>
+          </label>
+          <label><span class="sr-only">Giá thấp nhất</span>
+            <input id="filter-min-price" type="number" min="0" placeholder="Giá từ (₫)">
+          </label>
+          <label><span class="sr-only">Giá cao nhất</span>
+            <input id="filter-max-price" type="number" min="0" placeholder="Giá đến (₫)">
+          </label>
+          <label><span class="sr-only">Tình trạng kho</span>
+            <select id="filter-stock">
+              <option value="">Tất cả tình trạng</option>
+              <option value="true">Còn hàng</option>
+              <option value="false">Hết hàng</option>
+            </select>
+          </label>
+          <button type="button" id="apply-catalog-filters">Lọc sách <span>→</span></button>
+          <button type="button" class="text-link" id="clear-filters" style="margin-left:auto;">Xóa bộ lọc <span>↺</span></button>
+        </div>
+
+        <!-- Books Grid Container -->
+        <div class="book-grid" id="book-grid" aria-live="polite"></div>
+
+        <!-- Empty Search State -->
+        <div class="empty-state" id="empty-state" hidden>
+          <span>⌕</span>
+          <h3>Không tìm thấy cuốn sách nào phù hợp</h3>
+          <p>Hãy thử tìm bằng từ khóa khác hoặc xóa bớt các tiêu chí lọc nhé.</p>
+          <button class="button button-navy" id="reset-search">Xem tất cả sách</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section story-section" id="about">
+      <div class="page-width story-layout">
+        <div class="story-art-box">
+          <p class="eyebrow" style="color: #fed7aa;">VỀ CHÚNG TÔI</p>
+          <h3>Sứ mệnh lan tỏa văn hóa đọc</h3>
+          <p>
+            Tại <strong>BOOKSTORE</strong>, chúng tôi tin rằng mỗi cuốn sách là một người thầy, một cánh cửa mở ra chân trời mới. Chúng tôi cam kết chỉ mang đến những ấn bản có bản quyền, chất lượng in ấn tốt nhất và trải nghiệm mua sắm nhanh chóng, tiện lợi nhất cho độc giả cả nước.
+          </p>
+          <div style="margin-top:24px; display:flex; gap:20px;">
+            <div>
+              <strong style="font-size:24px; color:#fff; display:block;">10.000+</strong>
+              <small style="color:#94a3b8;">Đầu sách chọn lọc</small>
+            </div>
+            <div>
+              <strong style="font-size:24px; color:var(--accent-orange); display:block;">50.000+</strong>
+              <small style="color:#94a3b8;">Độc giả hài lòng</small>
+            </div>
+          </div>
+        </div>
+        <div class="story-copy">
+          <p class="eyebrow">GIÁ TRỊ CỐT LÕI</p>
+          <h2>Người bạn đồng hành của mọi độc giả</h2>
+          <p>
+            BOOKSTORE cung cấp danh mục đa dạng từ văn học kinh điển, kỹ năng sống, kinh tế kinh doanh đến sách thiếu nhi và công nghệ thông tin. Dù bạn đang tìm kiếm một cuốn sách để thư giãn cuối tuần hay tài liệu để nâng cao trình độ chuyên môn, BOOKSTORE luôn sẵn sàng phục vụ.
+          </p>
+          <a class="button button-orange" href="#books">Khám phá các đầu sách <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews Section -->
+    <section class="section reviews-section">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Ý KIẾN KHÁCH HÀNG</p>
+            <h2>Độc giả nói gì về BOOKSTORE</h2>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:8px;">
+            <span style="color:#f59e0b; font-size:18px;">★★★★★</span>
+            <strong style="font-size:22px; color:var(--primary-navy);">4.9 / 5.0</strong>
+            <small style="color:var(--text-muted);">(hơn 2.500 đánh giá)</small>
+          </div>
+        </div>
+        <div class="review-grid">
+          <article class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <blockquote>“Sách giao cực kỳ nhanh, đóng gói cẩn thận có màng co bảo vệ và bọc xốp kỹ. Rất ưng ý với chất lượng sách tại BOOKSTORE!”</blockquote>
+            <div class="review-person">
+              <span class="avatar avatar-rose">MA</span>
+              <div>
+                <strong>Trần Minh Anh</strong>
+                <small>Khách hàng thân thiết · Hà Nội</small>
+              </div>
+            </div>
+          </article>
+          <article class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <blockquote>“Giao diện web rất đẹp, tìm kiếm sách dễ dàng, thông tin tác giả và tồn kho rõ ràng. Chức năng đặt hàng mô phỏng rất mượt mà!”</blockquote>
+            <div class="review-person">
+              <span class="avatar avatar-sage">HN</span>
+              <div>
+                <strong>Lê Hoàng Nam</strong>
+                <small>Độc giả thân quen · TP. Hồ Chí Minh</small>
+              </div>
+            </div>
+          </article>
+          <article class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <blockquote>“Nhiều đầu sách kinh tế và công nghệ mới xuất bản, giá lại có ưu đãi tốt. Đội ngũ chăm sóc khách hàng phản hồi rất nhanh chóng.”</blockquote>
+            <div class="review-person">
+              <span class="avatar avatar-blue">LT</span>
+              <div>
+                <strong>Nguyễn Lan Trang</strong>
+                <small>Khách hàng VIP · Đà Nẵng</small>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Feedback Section -->
+    <section class="section contact-section" id="contact">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">HỖ TRỢ &amp; TƯ VẤN</p>
+            <h2>Liên hệ với BOOKSTORE</h2>
+          </div>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-info-card">
+            <div class="contact-info-item">
+              <div class="icon">📍</div>
+              <div>
+                <strong style="font-size:14px; color:var(--primary-navy);">Địa chỉ nhà sách:</strong>
+                <p style="margin:4px 0 0; color:var(--text-muted); font-size:13px;">Trụ sở chính: 123 Phố Sách, Quận 1, TP. Hồ Chí Minh<br>Chi nhánh: 45 Tràng Tiền, Quận Hoàn Kiếm, Hà Nội</p>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="icon">📞</div>
+              <div>
+                <strong style="font-size:14px; color:var(--primary-navy);">Hotline hỗ trợ:</strong>
+                <p style="margin:4px 0 0; color:var(--text-muted); font-size:13px;"><a href="tel:19006868" style="color:var(--accent-orange); font-weight:700;">1900 6868</a> (8:00 – 21:30 cả CN &amp; ngày lễ)</p>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="icon">✉️</div>
+              <div>
+                <strong style="font-size:14px; color:var(--primary-navy);">Email liên hệ:</strong>
+                <p style="margin:4px 0 0; color:var(--text-muted); font-size:13px;"><a href="mailto:contact@bookstore.vn" style="color:var(--primary-blue);">contact@bookstore.vn</a></p>
+              </div>
+            </div>
+          </div>
+
+          <form id="contact-form" class="contact-form" onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã gửi tin nhắn liên hệ! Chúng tôi sẽ phản hồi trong vòng 24 giờ.'); this.reset();">
+            <div class="form-group">
+              <label for="contact-name">Họ và tên của bạn</label>
+              <input id="contact-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" required>
+            </div>
+            <div class="form-group">
+              <label for="contact-email">Địa chỉ Email</label>
+              <input id="contact-email" type="email" placeholder="email@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="contact-message">Nội dung tin nhắn / Góp ý</label>
+              <textarea id="contact-message" rows="4" placeholder="Nội dung cần hỗ trợ hoặc tìm sách..." required></textarea>
+            </div>
+            <button class="button button-orange" type="submit">Gửi tin nhắn <span>→</span></button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="page-width footer-grid">
+      <div class="footer-about">
+        <a class="brand brand-light" href="#home">
+          <span class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 6.5c-1.6-2-4.3-2.7-8-2.2v13.8c3.6-.5 6.3.2 8 2.2m0-13.8v13.8m0-13.8c1.7-2 4.4-2.7 8-2.2v13.8c-3.6-.5-6.3.2-8 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>BOOK<span class="text-orange">STORE</span></strong>
+            <small>NHÀ SÁCH ONLINE</small>
+          </span>
+        </a>
+        <p>
+          Hệ thống bán sách trực tuyến uy tín hàng đầu. Cam kết mang đến nguồn tri thức đa dạng, chuẩn xác với trải nghiệm người dùng hiện đại và tiện lợi nhất.
+        </p>
+      </div>
+      <div class="footer-column">
+        <h3>Khám phá</h3>
+        <a href="#books" data-shelf="new">Sách mới phát hành</a>
+        <a href="#books" data-shelf="bestsellers">Sách bán chạy nhất</a>
+        <a href="#books" data-shelf="sale">Sách giảm giá ưu đãi</a>
+        <a href="#categories">Danh mục thể loại</a>
+      </div>
+      <div class="footer-column">
+        <h3>Chính sách &amp; Quản trị</h3>
+        <a href="#about">Chính sách giao hàng</a>
+        <a href="#about">Chính sách đổi trả</a>
+        <a href="#about">Bảo mật thông tin</a>
+        <a href="/admin" style="color:var(--accent-orange); font-weight:700;">↗ Trang quản trị (Admin)</a>
+      </div>
+      <div class="footer-column">
+        <h3>Thông tin liên hệ</h3>
+        <p>📍 123 Phố Sách, Quận 1, TP. Hồ Chí Minh</p>
+        <p>📞 Hotline: <strong>1900 6868</strong></p>
+        <p>✉️ Email: contact@bookstore.vn</p>
+        <p>⏰ 8:00 – 21:30 (Thứ 2 – Chủ Nhật)</p>
+      </div>
+    </div>
+    <div class="page-width footer-bottom">
+      <span>© 2026 BOOKSTORE – NHÀ SÁCH ONLINE. All rights reserved.</span>
+      <span>Hệ thống quản lý và bán sách trực tuyến chuyên nghiệp.</span>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="overlay" id="overlay" hidden style="display: none;"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Giỏ hàng" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">BOOKSTORE · GIỎ HÀNG CỦA BẠN</p>
+        <h2>Giỏ hàng <span id="drawer-count">(0)</span></h2>
+      </div>
+      <button class="close-drawer" data-action="close-cart" aria-label="Đóng giỏ hàng">×</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="empty-state" id="cart-empty">
+      <span style="font-size:36px;">🛍️</span>
+      <h3 style="font-size:16px;">Giỏ hàng đang trống</h3>
+      <p style="font-size:12px;">Hãy chọn những cuốn sách hay để thêm vào giỏ nhé.</p>
+      <button class="button button-navy" data-action="close-cart">Tiếp tục mua sách</button>
+    </div>
+    <div class="drawer-bottom" id="drawer-bottom">
+      <div class="coupon-row">
+        <label class="sr-only" for="coupon-code">Mã giảm giá</label>
+        <input id="coupon-code" placeholder="Mã giảm giá (BOOKSTORE10)">
+        <button id="apply-coupon">Áp dụng</button>
+      </div>
+      <p style="font-size:11px; color:var(--text-muted); margin:0;" id="coupon-hint">
+        Gợi ý: Dùng mã <strong>BOOKSTORE10</strong> để giảm 10% hoặc <strong>FREESHIP</strong>.
+      </p>
+      <div class="total-row">
+        <span>Tạm tính</span>
+        <strong id="cart-subtotal">0₫</strong>
+      </div>
+      <div class="total-row" id="discount-row" hidden>
+        <span>Giảm giá</span>
+        <strong id="cart-discount" style="color:var(--accent-orange);">−0₫</strong>
+      </div>
+      <div class="total-row total-final">
+        <span>Tổng cộng</span>
+        <strong id="cart-total">0₫</strong>
+      </div>
+      <button class="button button-orange checkout-button" data-action="checkout">
+        Tiến hành đặt hàng <span>→</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal Layer -->
+  <div class="modal-layer" id="modal-layer" hidden style="display: none;">
+    <section class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-action="close-modal" aria-label="Đóng">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

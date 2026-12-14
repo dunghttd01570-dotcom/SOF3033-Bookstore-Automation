@@ -1,0 +1,53 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Quản lý Tài khoản | Admin{% endblock %}
+{% block admin_content %}
+<h1 class="h3 fw-bold mb-4">Quản lý Tài khoản &amp; Phân quyền</h1>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input type="search" name="q" class="form-control" value="{{ q }}" placeholder="Tìm tên hoặc email..."></div>
+  <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Tìm</button></div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Họ tên</th>
+          <th>Email</th>
+          <th>Vai trò &amp; Trạng thái</th>
+          <th>Xóa mềm</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in pagination.items %}
+          <tr>
+            <td class="fw-semibold">{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>
+              <form action="{{ url_for('admin.update_user', user_id=u.id) }}" method="post" class="d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="role" class="form-select form-select-sm" style="width:120px">
+                  <option value="customer" {% if u.role == 'customer' %}selected{% endif %}>customer</option>
+                  <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+                </select>
+                <select name="status" class="form-select form-select-sm" style="width:110px">
+                  <option value="active" {% if u.status == 'active' %}selected{% endif %}>active</option>
+                  <option value="locked" {% if u.status == 'locked' %}selected{% endif %}>locked</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+              </form>
+            </td>
+            <td>
+              <form action="{{ url_for('admin.soft_delete_user', user_id=u.id) }}" method="post" onsubmit="return confirm('Xóa mềm tài khoản này?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa mềm</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

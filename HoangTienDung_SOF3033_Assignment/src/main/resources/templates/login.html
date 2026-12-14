@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Mộc Thư Bookstore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+    <div class="container my-auto py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <a href="/" class="text-decoration-none">
+                                <h3 class="fw-bold text-primary"><i class="fa-solid fa-book-open-reader me-2"></i>MỘC THƯ</h3>
+                            </a>
+                            <p class="text-muted">Đăng nhập tài khoản để tiếp tục</p>
+                        </div>
+
+                        <!-- Thông báo lỗi -->
+                        <div th:if="${errorMessage}" class="alert alert-danger" id="alertLoginError">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${errorMessage}"></span>
+                        </div>
+
+                        <!-- Thông báo thành công -->
+                        <div th:if="${successMessage}" class="alert alert-success" id="alertLoginSuccess">
+                            <i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span>
+                        </div>
+
+                        <form id="formLogin" th:action="@{/login}" th:object="${loginDto}" method="post">
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-semibold">Địa chỉ Email <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                                    <input type="text" class="form-control" id="email" th:field="*{email}" placeholder="admin@mocthu.vn"
+                                           th:classappend="${#fields.hasErrors('email') ? 'is-invalid' : ''}">
+                                </div>
+                                <div class="invalid-feedback d-block text-danger small mt-1" id="emailError" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+
+                            <!-- Mật khẩu -->
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="Nhập mật khẩu"
+                                           th:classappend="${#fields.hasErrors('password') ? 'is-invalid' : ''}">
+                                </div>
+                                <div class="invalid-feedback d-block text-danger small mt-1" id="passwordError" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+
+                            <button type="submit" id="btnLogin" class="btn btn-primary w-100 py-2 fw-bold">
+                                <i class="fa-solid fa-right-to-bracket me-2"></i>Đăng Nhập
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 pt-2 border-top">
+                            <p class="text-muted mb-1">Chưa có tài khoản? <a id="linkToRegister" href="/register" class="text-primary fw-semibold text-decoration-none">Đăng ký ngay</a></p>
+                            <a href="/" class="small text-secondary text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i>Quay lại trang chủ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

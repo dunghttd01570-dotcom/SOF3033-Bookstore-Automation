@@ -1,0 +1,83 @@
+name: CI/CD Pipeline - Automation Testing with JUnit, TestNG & Selenium (Web Bán Sách)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      test_group:
+        description: 'TestNG Group to run (e.g., smoke, regression)'
+        required: false
+        default: 'smoke'
+
+jobs:
+  test:
+    name: Build & Run Automation Testing Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Cài đặt Node.js cho Web Bán Sách
+      - name: Setup Node.js v20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 3. Cài đặt môi trường JDK 17 cho Maven & Java Testing
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      # 4. Cài đặt Google Chrome & kiểm tra phiên bản
+      - name: Setup Google Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget curl unzip
+          google-chrome --version
+
+      # 5. Cài đặt dependencies và Khởi động Web Bán Sách trên cổng 3000
+      - name: Install & Start Bookstore Web App
+        run: |
+          cd web-app
+          npm install
+          nohup node server.js > ../bookstore-server.log 2>&1 &
+          cd ..
+          echo "Waiting for Bookstore Web App to be ready on http://localhost:3000..."
+          for i in {1..30}; do
+            if curl -s http://localhost:3000/api/bootstrap > /dev/null; then
+              echo "Bookstore Web App is UP and RUNNING on port 3000!"
+              break
+            fi
+            sleep 2
+          done
+
+      # 6. Chạy JUnit 5 API / Controller & White-box Tests
+      - name: Run JUnit 5 API & White-box Tests
+        run: |
+          mvn test -Dtest="BookstoreApiTest,DiscountCalculationTest"
+
+      # 7. Chạy Selenium UI Automation Tests với TestNG (Hỗ trợ group smoke)
+      - name: Run TestNG Selenium Smoke Tests
+        run: |
+          mvn test -Dtest="RegisterSeleniumTest,LoginSeleniumTest,BookCrudSeleniumTest" -Dgroups="${{ github.event.inputs.test_group || 'smoke' }}" -Dheadless=true
+
+      # 8. Upload Báo cáo kiểm thử Extent Report & TestNG lên GitHub Artifacts
+      - name: Upload Test Reports to Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookstore-automation-reports
+          path: |
+            target/extent-reports/
+            target/surefire-reports/
+            target/screenshots/
+            bookstore-server.log
+          retention-days: 14

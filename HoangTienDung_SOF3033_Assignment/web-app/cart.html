@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2e59">
+  <meta name="description" content="BOOKSTORE – Giỏ hàng của bạn. Kiểm tra đơn hàng, áp dụng voucher và tiến hành thanh toán an toàn, nhanh chóng.">
+  <title>Giỏ Hàng Của Bạn | BOOKSTORE – NHÀ SÁCH ONLINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=10">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js?v=10" defer></script>
+</head>
+<body data-page="cart">
+  <!-- Announcement Header -->
+  <div class="announcement">
+    <span>★</span> Chào mừng bạn đến với <strong>BOOKSTORE</strong> – Miễn phí giao hàng toàn quốc từ 250.000₫ <span>★</span> Hotline: 1900 6868
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header">
+    <div class="nav-shell">
+      <!-- Logo -->
+      <a class="brand" href="/" aria-label="BOOKSTORE — Trang chủ">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 6.5c-1.6-2-4.3-2.7-8-2.2v13.8c3.6-.5 6.3.2 8 2.2m0-13.8v13.8m0-13.8c1.7-2 4.4-2.7 8-2.2v13.8c-3.6-.5-6.3.2-8 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>BOOK<span class="text-orange">STORE</span></strong>
+          <small>NHÀ SÁCH ONLINE</small>
+        </span>
+      </a>
+
+      <!-- Mobile Menu Toggle Button -->
+      <button class="mobile-menu-toggle icon-button" data-action="mobile-menu" aria-label="Mở menu">☰</button>
+
+      <!-- Main Navigation Menu -->
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="/">Trang chủ</a>
+        <a href="/#books">Tủ sách</a>
+        <a href="/#categories">Danh mục</a>
+        <a href="/cart" class="active">Giỏ hàng</a>
+        <a href="javascript:void(0)" data-action="view-orders">Đơn hàng của tôi</a>
+      </nav>
+
+      <!-- User Auth & Cart Actions -->
+      <div class="nav-actions">
+        <!-- Auth Container -->
+        <div id="auth-nav-container" class="auth-buttons">
+          <button class="btn-nav-login" data-action="login">Đăng nhập</button>
+          <button class="btn-nav-register" data-action="register">Đăng ký</button>
+        </div>
+
+        <!-- Cart Button -->
+        <a class="icon-button cart-button active" href="/cart" aria-label="Mở giỏ hàng" style="text-decoration:none;">
+          <span aria-hidden="true">🛍️</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content: Dedicated Cart Page -->
+  <main class="page-width" style="padding-top: 30px; padding-bottom: 60px;">
+    <!-- Breadcrumbs -->
+    <div class="cart-breadcrumbs" style="margin-bottom: 24px; font-size: 13px; color: var(--text-muted);">
+      <a href="/" style="color: var(--primary-blue); font-weight: 500;">Trang chủ</a>
+      <span style="margin: 0 8px;">/</span>
+      <strong style="color: var(--text-main);">Giỏ hàng của bạn</strong>
+    </div>
+
+    <div class="cart-page-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--border-color); padding-bottom: 16px;">
+      <div>
+        <h1 style="font-size: 26px; color: var(--primary-navy); margin: 0 0 6px 0; font-weight: 800;">
+          🛒 Giỏ Hàng Mua Sắm
+        </h1>
+        <p style="color: var(--text-muted); margin: 0; font-size: 14px;">
+          Kiểm tra các cuốn sách đã chọn, điều chỉnh số lượng và tiến hành đặt hàng nhận ngay.
+        </p>
+      </div>
+      <a href="/" class="button button-quiet" style="font-size: 13px; font-weight: 600; padding: 8px 16px;">
+        ← Tiếp tục chọn sách
+      </a>
+    </div>
+
+    <!-- Dynamic Cart Container -->
+    <div id="cart-page-container">
+      <!-- Rendered dynamically by app.js: cart items, checkout form & order summary -->
+      <div style="text-align: center; padding: 60px 20px;">
+        <span style="font-size: 40px; display: block; margin-bottom: 12px;">⏳</span>
+        <p style="color: var(--text-muted);">Đang tải giỏ hàng của bạn...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared Modal Layer -->
+  <div class="modal-layer" id="modal-layer" hidden style="display: none;">
+    <section class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-action="close-modal" aria-label="Đóng">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+
+  <!-- Shared Toast Layer -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer" style="background:#0f2e59; color:#fff; padding:40px 0 20px 0; margin-top:50px;">
+    <div class="page-width" style="text-align:center;">
+      <p style="margin:0 0 8px 0; font-weight:700; font-size:16px;">BOOKSTORE – NHÀ SÁCH ONLINE UY TÍN HÀNG ĐẦU</p>
+      <p style="margin:0; font-size:13px; color:#cbd5e1;">© 2026 BOOKSTORE VN. Miễn phí vận chuyển cho đơn hàng từ 250.000₫.</p>
+    </div>
+  </footer>
+</body>
+</html>

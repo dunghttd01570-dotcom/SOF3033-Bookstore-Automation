@@ -1,0 +1,27 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Quản lý Đánh giá | Admin{% endblock %}
+{% block admin_content %}
+<h1 class="h3 fw-bold mb-4">Đánh giá từ khách hàng</h1>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Sách</th><th>Khách hàng</th><th>Điểm</th><th>Nhận xét</th><th>Ngày gửi</th></tr>
+      </thead>
+      <tbody>
+        {% for fb in pagination.items %}
+          <tr>
+            <td class="fw-semibold">{{ fb.order_item.book.title }}</td>
+            <td>{{ fb.order_item.order.user.full_name }}</td>
+            <td class="text-warning">{{ '★' * fb.rating }}</td>
+            <td>{{ fb.comment or '—' }}</td>
+            <td>{{ fb.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">Chưa có đánh giá nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

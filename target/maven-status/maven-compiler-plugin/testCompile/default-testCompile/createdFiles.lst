@@ -1,0 +1,17 @@
+com\poly\asm\selenium\tests\RegisterSeleniumTest.class
+com\poly\asm\selenium\tests\BookCrudSeleniumTest.class
+com\poly\asm\selenium\pages\LoginPage.class
+com\poly\asm\whitebox\DiscountCalculationTest.class
+com\poly\asm\selenium\tests\LoginSeleniumTest.class
+com\poly\asm\unit\UserServiceTest.class
+com\poly\asm\selenium\pages\HomePage.class
+com\poly\asm\selenium\pages\RegisterPage.class
+com\poly\asm\unit\BookServiceTest.class
+com\poly\asm\api\BookstoreApiTest.class
+com\poly\asm\selenium\base\BaseTest.class
+com\poly\asm\controller\BookControllerTest.class
+com\poly\asm\selenium\pages\BasePage.class
+com\poly\asm\selenium\pages\AdminPage.class
+com\poly\asm\selenium\pages\StorefrontPage.class
+com\poly\asm\controller\AuthControllerTest.class
+com\poly\asm\selenium\pages\AdminBookPage.class

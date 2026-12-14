@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản - Mộc Thư Bookstore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+    <div class="container my-auto py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <a href="/" class="text-decoration-none">
+                                <h3 class="fw-bold text-primary"><i class="fa-solid fa-book-open-reader me-2"></i>MỘC THƯ</h3>
+                            </a>
+                            <p class="text-muted">Tạo tài khoản mới để trải nghiệm mua sắm</p>
+                        </div>
+
+                        <!-- Thông báo lỗi chung -->
+                        <div th:if="${errorMessage}" class="alert alert-danger" id="alertRegisterError">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${errorMessage}"></span>
+                        </div>
+
+                        <form id="formRegister" th:action="@{/register}" th:object="${registerDto}" method="post">
+                            <!-- Họ và tên -->
+                            <div class="mb-3">
+                                <label for="fullName" class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="fullName" th:field="*{fullName}" placeholder="Ví dụ: Hoàng Tiến Dũng"
+                                       th:classappend="${#fields.hasErrors('fullName') ? 'is-invalid' : ''}">
+                                <div class="invalid-feedback d-block text-danger small mt-1" id="fullNameError" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-semibold">Địa chỉ Email <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="email" th:field="*{email}" placeholder="example@email.com"
+                                       th:classappend="${#fields.hasErrors('email') ? 'is-invalid' : ''}">
+                                <div class="invalid-feedback d-block text-danger small mt-1" id="emailError" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+
+                            <!-- Mật khẩu -->
+                            <div class="row mb-3">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <label for="password" class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="Tối thiểu 6 ký tự"
+                                           th:classappend="${#fields.hasErrors('password') ? 'is-invalid' : ''}">
+                                    <div class="invalid-feedback d-block text-danger small mt-1" id="passwordError" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="confirmPassword" class="form-label fw-semibold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}" placeholder="Nhập lại mật khẩu"
+                                           th:classappend="${#fields.hasErrors('confirmPassword') ? 'is-invalid' : ''}">
+                                    <div class="invalid-feedback d-block text-danger small mt-1" id="confirmPasswordError" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                                </div>
+                            </div>
+
+                            <!-- Số điện thoại & Địa chỉ -->
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <label for="phone" class="form-label fw-semibold">Số điện thoại</label>
+                                    <input type="text" class="form-control" id="phone" th:field="*{phone}" placeholder="0987654321">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="address" class="form-label fw-semibold">Địa chỉ</label>
+                                    <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="Hà Nội, Việt Nam">
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnRegister" class="btn btn-warning w-100 py-2 fw-bold text-dark">
+                                <i class="fa-solid fa-user-plus me-2"></i>Đăng Ký Tài Khoản
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 pt-2 border-top">
+                            <p class="text-muted mb-1">Đã có tài khoản? <a id="linkToLogin" href="/login" class="text-primary fw-semibold text-decoration-none">Đăng nhập</a></p>
+                            <a href="/" class="small text-secondary text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i>Quay lại trang chủ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

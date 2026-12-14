@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Quản lý Thanh toán | Admin{% endblock %}
+{% block admin_content %}
+<h1 class="h3 fw-bold mb-4">Quản lý Thanh toán</h1>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Đơn hàng</th>
+          <th>Phương thức</th>
+          <th>Số tiền</th>
+          <th>Mã giao dịch</th>
+          <th>Trạng thái</th>
+          <th>Cập nhật</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pagination.items %}
+          <tr>
+            <td><a href="{{ url_for('admin.order_detail', order_id=p.order_id) }}" class="fw-bold">{{ p.order.order_code }}</a></td>
+            <td>{{ p.method }}</td>
+            <td class="fw-bold">{{ format_vnd(p.amount) }}</td>
+            <td><code>{{ p.transaction_ref or '—' }}</code></td>
+            <td><span class="badge bg-{{ 'success' if p.status == 'paid' else ('warning text-dark' if p.status == 'pending' else 'secondary') }}">{{ p.status }}</span></td>
+            <td>
+              <form action="{{ url_for('admin.update_payment_status', payment_id=p.id) }}" method="post" class="d-flex gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" class="form-select form-select-sm" style="width:120px">
+                  {% for s in ['pending', 'paid', 'failed', 'refunded'] %}
+                    <option value="{{ s }}" {% if p.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">Chưa có giao dịch thanh toán nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

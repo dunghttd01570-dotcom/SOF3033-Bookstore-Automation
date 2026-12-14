@@ -1,0 +1,69 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Chi tiết đơn {{ order.order_code }} | Admin{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold mb-0">Đơn hàng #{{ order.order_code }}</h1>
+  <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-secondary btn-sm">← Quay lại</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm p-4 mb-4">
+      <h5 class="fw-bold mb-3">Danh sách sản phẩm</h5>
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>Sách</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr>
+        </thead>
+        <tbody>
+          {% for item in order.items %}
+            <tr>
+              <td>{{ item.book.title }}</td>
+              <td>{{ format_vnd(item.unit_price) }}</td>
+              <td>{{ item.quantity }}</td>
+              <td class="fw-bold">{{ format_vnd(item.line_total) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold mb-3">Lịch sử thay đổi trạng thái</h5>
+      <ul class="list-group list-group-flush">
+        {% for h in order.status_histories %}
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>{{ h.from_status or 'Khởi tạo' }} → <strong>{{ h.to_status }}</strong> (bởi {{ h.changer.full_name if h.changer else 'System' }})</span>
+            <small class="text-muted">{{ h.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm p-4 mb-4">
+      <h5 class="fw-bold mb-3">Cập nhật trạng thái</h5>
+      <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status" class="form-select mb-3">
+          {% for s in ['pending', 'confirmed', 'preparing', 'delivering', 'completed', 'cancelled'] %}
+            <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-orange w-100">Cập nhật trạng thái</button>
+      </form>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold mb-2">Thông tin giao nhận</h5>
+      <p class="mb-1"><strong>{{ order.ship_name }}</strong> ({{ order.ship_phone }})</p>
+      <p class="small text-muted mb-2">{{ order.ship_address }}, {{ order.ship_ward }}, {{ order.ship_province }}</p>
+      <hr>
+      <div class="d-flex justify-content-between small"><span>Tạm tính:</span><span>{{ format_vnd(order.subtotal) }}</span></div>
+      <div class="d-flex justify-content-between small text-success"><span>Giảm giá:</span><span>-{{ format_vnd(order.discount_amount) }}</span></div>
+      <div class="d-flex justify-content-between small"><span>Phí ship:</span><span>{{ format_vnd(order.shipping_fee) }}</span></div>
+      <div class="d-flex justify-content-between fw-bold mt-2"><span>Tổng tiền:</span><span style="color:#f97316">{{ format_vnd(order.final_amount) }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

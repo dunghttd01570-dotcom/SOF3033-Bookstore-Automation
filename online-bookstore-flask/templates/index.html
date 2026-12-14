@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ | ONLINE BOOKSTORE MVP{% endblock %}
+{% block content %}
+
+<section class="hero-banner mb-5 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-warning text-dark mb-2">ONLINE BOOKSTORE MVP · MYSQL 8</span>
+      <h1 class="display-5 fw-bold mb-3">Khám phá thế giới tri thức qua từng trang sách</h1>
+      <p class="lead text-light opacity-75 mb-4">
+        Hàng trăm đầu sách chọn lọc từ các nhà xuất bản uy tín. Giao hàng nhanh toàn quốc, miễn phí vận chuyển từ 250.000₫.
+      </p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('shop.books') }}" class="btn btn-orange btn-lg px-4">Khám phá tủ sách</a>
+        {% if not current_user %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-4">Đăng ký thành viên</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Danh mục nổi bật</h2>
+    <a href="{{ url_for('shop.books') }}" class="text-decoration-none">Xem tất cả →</a>
+  </div>
+  <div class="row g-3">
+    {% for cat in categories %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{{ url_for('shop.books', category=cat.slug) }}" class="card text-decoration-none h-100 border-0 shadow-sm text-center p-3">
+          <div class="fw-bold text-dark">{{ cat.name }}</div>
+          <small class="text-muted mt-1">{{ cat.books|length }} đầu sách</small>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Sách nổi bật</h2>
+    <a href="{{ url_for('shop.books') }}" class="text-decoration-none">Xem thêm →</a>
+  </div>
+  <div class="row g-4">
+    {% for book in featured_books %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="book-card h-100 d-flex flex-column">
+          <a href="{{ url_for('shop.book_detail', slug=book.slug) }}">
+            <img src="{{ book.cover_image_url or url_for('static', filename='images/book-placeholder.svg') }}"
+                 onerror="this.src='{{ url_for('static', filename='images/book-placeholder.svg') }}'"
+                 class="book-card-img" alt="{{ book.title }}">
+          </a>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+              <span class="badge bg-primary-subtle text-primary">{{ book.category.name }}</span>
+              <span class="isbn-pill text-truncate">{{ book.isbn }}</span>
+            </div>
+            <h3 class="h6 fw-bold mb-1">
+              <a href="{{ url_for('shop.book_detail', slug=book.slug) }}" class="text-decoration-none text-dark">{{ book.title }}</a>
+            </h3>
+            <p class="small text-muted mb-2">
+              {% for author in book.authors %}{{ author.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+            <div class="mt-auto">
+              <div class="fw-bold fs-5 mb-2" style="color:#f97316">{{ format_vnd(book.price) }}</div>
+              <form action="{{ url_for('shop.add_to_cart') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="book_id" value="{{ book.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-orange btn-sm w-100" {% if book.stock_qty < 1 %}disabled{% endif %}>
+                  {% if book.stock_qty < 1 %}Hết hàng{% else %}<i class="bi bi-cart-plus"></i> Thêm vào giỏ{% endif %}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Sách mới phát hành</h2>
+    <a href="{{ url_for('shop.books', sort='newest') }}" class="text-decoration-none">Xem tất cả →</a>
+  </div>
+  <div class="row g-4">
+    {% for book in newest_books %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="book-card h-100 d-flex flex-column">
+          <a href="{{ url_for('shop.book_detail', slug=book.slug) }}">
+            <img src="{{ book.cover_image_url or url_for('static', filename='images/book-placeholder.svg') }}"
+                 onerror="this.src='{{ url_for('static', filename='images/book-placeholder.svg') }}'"
+                 class="book-card-img" alt="{{ book.title }}">
+          </a>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <span class="badge bg-success-subtle text-success align-self-start mb-1">Mới</span>
+            <h3 class="h6 fw-bold mb-1">
+              <a href="{{ url_for('shop.book_detail', slug=book.slug) }}" class="text-decoration-none text-dark">{{ book.title }}</a>
+            </h3>
+            <p class="small text-muted mb-2">{{ book.publisher.name }}</p>
+            <div class="mt-auto fw-bold" style="color:#f97316">{{ format_vnd(book.price) }}</div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}
